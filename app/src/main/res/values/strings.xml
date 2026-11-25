@@ -1,3 +1,19 @@
 <resources>
     <string name="app_name">Dompetku</string>
+    <string name="tab_kategori">Kategori</string>
+    <string name="tab_income">Income</string>
+    <string name="tab_expense">Expense</string>
+    <string name="tambah_kategori">Tambah Kategori</string>
+    <string name="belum_ada_kategori">Belum ada kategori</string>
+    <string name="judul_tambah_kategori">Tambah Kategori</string>
+    <string name="judul_ubah_kategori">Ubah Kategori</string>
+    <string name="hint_nama_kategori">Nama kategori</string>
+    <string name="simpan">Simpan</string>
+    <string name="batal">Batal</string>
+    <string name="hapus">Hapus</string>
+    <string name="judul_hapus_kategori">Hapus Kategori</string>
+    <string name="pesan_hapus_kategori">Yakin ingin menghapus kategori %1$s?</string>
+    <string name="err_nama_kategori_kosong">Nama kategori tidak boleh kosong</string>
+    <string name="err_kategori_duplikat">Kategori dengan nama tersebut sudah ada</string>
+    <string name="err_kategori_dipakai">Kategori masih dipakai transaksi</string>
 </resources>
