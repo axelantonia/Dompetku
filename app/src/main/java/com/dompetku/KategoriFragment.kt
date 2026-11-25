@@ -72,10 +72,10 @@ class KategoriFragment : Fragment() {
         adapter.notifyDataSetChanged()
 
         if (_arKategori.isEmpty()) {
-            binding.tvKosongKategori.visibility = View.VISIBLE
+            binding.kosongKategori.visibility = View.VISIBLE
             binding.lvKategori.visibility = View.GONE
         } else {
-            binding.tvKosongKategori.visibility = View.GONE
+            binding.kosongKategori.visibility = View.GONE
             binding.lvKategori.visibility = View.VISIBLE
         }
     }

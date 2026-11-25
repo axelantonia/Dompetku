@@ -16,4 +16,23 @@
     <string name="err_nama_kategori_kosong">Nama kategori tidak boleh kosong</string>
     <string name="err_kategori_duplikat">Kategori dengan nama tersebut sudah ada</string>
     <string name="err_kategori_dipakai">Kategori masih dipakai transaksi</string>
+
+    <string name="tambah">Tambah</string>
+    <string name="bagikan">Bagikan</string>
+    <string name="belum_ada_data">Belum ada data</string>
+    <string name="buat_kategori_dulu">Buat kategori dulu</string>
+    <string name="judul_hapus_transaksi">Hapus Transaksi</string>
+    <string name="pesan_hapus_transaksi">Yakin ingin menghapus transaksi ini?</string>
+    <string name="judul_tambah_transaksi">Tambah %1$s</string>
+    <string name="judul_ubah_transaksi">Ubah %1$s</string>
+    <string name="label_kategori">Kategori</string>
+    <string name="label_nominal">Nominal</string>
+    <string name="hint_nominal">Masukkan nominal</string>
+    <string name="label_tanggal">Tanggal</string>
+    <string name="label_catatan">Catatan</string>
+    <string name="hint_catatan">Catatan (opsional)</string>
+    <string name="err_nominal_kosong">Nominal tidak boleh kosong</string>
+    <string name="err_nominal_nol">Nominal harus lebih dari 0</string>
+    <string name="err_kategori_belum_dipilih">Kategori belum terpilih</string>
+    <string name="err_data_tidak_ditemukan">Data tidak ditemukan</string>
 </resources>
