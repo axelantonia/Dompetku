@@ -55,6 +55,7 @@ class DashboardFragment : Fragment() {
         val btnHeaderAction = view.findViewById<LinearLayout>(R.id.btnHeaderAction)
         val cardIncome = view.findViewById<LinearLayout>(R.id.cardIncome)
         val cardExpense = view.findViewById<LinearLayout>(R.id.cardExpense)
+        val tvLihatSemua = view.findViewById<TextView>(R.id.tvLihatSemua)
         val btnTambahIncome = view.findViewById<Button>(R.id.btnTambahIncome)
         val btnTambahExpense = view.findViewById<Button>(R.id.btnTambahExpense)
 
@@ -68,6 +69,10 @@ class DashboardFragment : Fragment() {
 
         cardExpense.setOnClickListener {
             (activity as? MainActivity)?.bukaTab("Expense")
+        }
+
+        tvLihatSemua.setOnClickListener {
+            (activity as? MainActivity)?.bukaTab("Transaksi")
         }
 
         btnTambahIncome.setOnClickListener {

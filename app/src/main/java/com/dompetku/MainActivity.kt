@@ -1,9 +1,11 @@
 package com.dompetku
 
-import android.content.res.ColorStateList
 import android.graphics.Color
 import android.os.Bundle
-import android.widget.Button
+import android.view.View
+import android.widget.ImageView
+import android.widget.LinearLayout
+import android.widget.TextView
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
@@ -13,27 +15,53 @@ import androidx.fragment.app.Fragment
 class MainActivity : AppCompatActivity() {
 
     private var tabAktif = "Dashboard"
-    private lateinit var btnDashboard: Button
-    private lateinit var btnIncome: Button
-    private lateinit var btnExpense: Button
-    private lateinit var btnKategori: Button
+    private lateinit var tabDashboard: LinearLayout
+    private lateinit var tabTransaksi: LinearLayout
+    private lateinit var tabIncome: LinearLayout
+    private lateinit var tabExpense: LinearLayout
+    private lateinit var tabKategori: LinearLayout
+
+    private lateinit var ivTabDashboard: ImageView
+    private lateinit var ivTabTransaksi: ImageView
+    private lateinit var ivTabIncome: ImageView
+    private lateinit var ivTabExpense: ImageView
+    private lateinit var ivTabKategori: ImageView
+
+    private lateinit var tvTabDashboard: TextView
+    private lateinit var tvTabTransaksi: TextView
+    private lateinit var tvTabIncome: TextView
+    private lateinit var tvTabExpense: TextView
+    private lateinit var tvTabKategori: TextView
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContentView(R.layout.activity_main)
 
-        val mainLayout = findViewById<android.view.View>(R.id.main)
+        val mainLayout = findViewById<View>(R.id.main)
         ViewCompat.setOnApplyWindowInsetsListener(mainLayout) { view, insets ->
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
             view.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
             insets
         }
 
-        btnDashboard = findViewById(R.id.btnDashboard)
-        btnIncome = findViewById(R.id.btnIncome)
-        btnExpense = findViewById(R.id.btnExpense)
-        btnKategori = findViewById(R.id.btnKategori)
+        tabDashboard = findViewById(R.id.tabDashboard)
+        tabTransaksi = findViewById(R.id.tabTransaksi)
+        tabIncome = findViewById(R.id.tabIncome)
+        tabExpense = findViewById(R.id.tabExpense)
+        tabKategori = findViewById(R.id.tabKategori)
+
+        ivTabDashboard = findViewById(R.id.ivTabDashboard)
+        ivTabTransaksi = findViewById(R.id.ivTabTransaksi)
+        ivTabIncome = findViewById(R.id.ivTabIncome)
+        ivTabExpense = findViewById(R.id.ivTabExpense)
+        ivTabKategori = findViewById(R.id.ivTabKategori)
+
+        tvTabDashboard = findViewById(R.id.tvTabDashboard)
+        tvTabTransaksi = findViewById(R.id.tvTabTransaksi)
+        tvTabIncome = findViewById(R.id.tvTabIncome)
+        tvTabExpense = findViewById(R.id.tvTabExpense)
+        tvTabKategori = findViewById(R.id.tvTabKategori)
 
         if (savedInstanceState == null) {
             bukaTab("Dashboard")
@@ -42,19 +70,23 @@ class MainActivity : AppCompatActivity() {
             perbaruiWarnaTab()
         }
 
-        btnDashboard.setOnClickListener {
+        tabDashboard.setOnClickListener {
             bukaTab("Dashboard")
         }
 
-        btnIncome.setOnClickListener {
+        tabTransaksi.setOnClickListener {
+            bukaTab("Transaksi")
+        }
+
+        tabIncome.setOnClickListener {
             bukaTab("Income")
         }
 
-        btnExpense.setOnClickListener {
+        tabExpense.setOnClickListener {
             bukaTab("Expense")
         }
 
-        btnKategori.setOnClickListener {
+        tabKategori.setOnClickListener {
             bukaTab("Kategori")
         }
     }
@@ -66,7 +98,9 @@ class MainActivity : AppCompatActivity() {
 
     fun bukaTab(tab: String) {
         tabAktif = tab
-        val fragment: Fragment = if (tab == "Income") {
+        val fragment: Fragment = if (tab == "Transaksi") {
+            TransaksiListFragment.newInstance("Semua")
+        } else if (tab == "Income") {
             TransaksiListFragment.newInstance("Income")
         } else if (tab == "Expense") {
             TransaksiListFragment.newInstance("Expense")
@@ -84,19 +118,22 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun perbaruiWarnaTab() {
-        aturTombolTab(btnDashboard, tabAktif == "Dashboard")
-        aturTombolTab(btnIncome, tabAktif == "Income")
-        aturTombolTab(btnExpense, tabAktif == "Expense")
-        aturTombolTab(btnKategori, tabAktif == "Kategori")
+        aturTab(tabDashboard, ivTabDashboard, tvTabDashboard, tabAktif == "Dashboard")
+        aturTab(tabTransaksi, ivTabTransaksi, tvTabTransaksi, tabAktif == "Transaksi")
+        aturTab(tabIncome, ivTabIncome, tvTabIncome, tabAktif == "Income")
+        aturTab(tabExpense, ivTabExpense, tvTabExpense, tabAktif == "Expense")
+        aturTab(tabKategori, ivTabKategori, tvTabKategori, tabAktif == "Kategori")
     }
 
-    private fun aturTombolTab(tombol: Button, aktif: Boolean) {
+    private fun aturTab(tab: LinearLayout, ikon: ImageView, label: TextView, aktif: Boolean) {
         if (aktif) {
-            tombol.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#0D1B2A"))
-            tombol.setTextColor(Color.parseColor("#FFFFFF"))
+            tab.setBackgroundResource(R.drawable.bg_tab_active)
+            ikon.setColorFilter(Color.parseColor("#FFFFFF"))
+            label.setTextColor(Color.parseColor("#FFFFFF"))
         } else {
-            tombol.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#EEF2F7"))
-            tombol.setTextColor(Color.parseColor("#0D1B2A"))
+            tab.setBackgroundColor(Color.parseColor("#FFFFFF"))
+            ikon.setColorFilter(Color.parseColor("#64748B"))
+            label.setTextColor(Color.parseColor("#64748B"))
         }
     }
 }
