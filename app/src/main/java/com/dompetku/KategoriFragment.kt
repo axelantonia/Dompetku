@@ -1,59 +1,100 @@
 package com.dompetku
 
+import android.graphics.Color
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ArrayAdapter
+import android.widget.Button
 import android.widget.EditText
+import android.widget.ImageView
 import android.widget.LinearLayout
+import android.widget.ListView
 import android.widget.RadioButton
 import android.widget.RadioGroup
+import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.Fragment
 import com.dompetku.data.DataStorage
-import com.dompetku.databinding.FragmentKategoriBinding
 
 class KategoriFragment : Fragment() {
 
-    private var _binding: FragmentKategoriBinding? = null
-    private val binding get() = _binding!!
-
     private lateinit var storage: DataStorage
     private val _arKategori = ArrayList<Kategori>()
-    private val _arTeks = ArrayList<String>()
-    private lateinit var adapter: ArrayAdapter<String>
+    private lateinit var adapter: ArrayAdapter<Kategori>
+
+    private lateinit var tvRingkasanKategori: TextView
+    private lateinit var btnTambahKategori: Button
+    private lateinit var tvKosongKategori: TextView
+    private lateinit var lvKategori: ListView
 
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
         savedInstanceState: Bundle?
-    ): View {
-        _binding = FragmentKategoriBinding.inflate(inflater, container, false)
+    ): View? {
+        val view = inflater.inflate(R.layout.fragment_kategori, container, false)
         storage = DataStorage(requireContext())
 
-        adapter = ArrayAdapter(
-            requireContext(),
-            android.R.layout.simple_list_item_1,
-            _arTeks
-        )
-        binding.lvKategori.adapter = adapter
+        tvRingkasanKategori = view.findViewById(R.id.tvRingkasanKategori)
+        btnTambahKategori = view.findViewById(R.id.btnTambahKategori)
+        tvKosongKategori = view.findViewById(R.id.kosongKategori)
+        lvKategori = view.findViewById(R.id.lvKategori)
 
-        binding.btnTambahKategori.setOnClickListener {
+        adapter = object : ArrayAdapter<Kategori>(
+            requireContext(),
+            R.layout.item_kategori,
+            _arKategori
+        ) {
+            override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
+                val itemView = convertView ?: LayoutInflater.from(context)
+                    .inflate(R.layout.item_kategori, parent, false)
+
+                val kategori = _arKategori[position]
+                val bgIkon = itemView.findViewById<LinearLayout>(R.id.bgIkonKategori)
+                val ivIkon = itemView.findViewById<ImageView>(R.id.ivIkonKategori)
+                val tvNama = itemView.findViewById<TextView>(R.id.tvNamaKategori)
+                val tvSub = itemView.findViewById<TextView>(R.id.tvSubKategori)
+                val tvBadge = itemView.findViewById<TextView>(R.id.tvBadgeJenis)
+                val btnHapus = itemView.findViewById<LinearLayout>(R.id.btnHapusKategori)
+
+                tvNama.text = kategori.nama
+                tvSub.text = "Ketuk untuk ubah kategori"
+                tvBadge.text = kategori.jenis
+
+                if (kategori.jenis == "Income") {
+                    bgIkon.setBackgroundResource(R.drawable.bg_icon_income)
+                    ivIkon.setImageResource(R.drawable.ic_income)
+                    tvBadge.setBackgroundResource(R.drawable.bg_badge_income)
+                    tvBadge.setTextColor(Color.parseColor("#16A34A"))
+                } else {
+                    bgIkon.setBackgroundResource(R.drawable.bg_icon_expense)
+                    ivIkon.setImageResource(R.drawable.ic_expense)
+                    tvBadge.setBackgroundResource(R.drawable.bg_badge_expense)
+                    tvBadge.setTextColor(Color.parseColor("#DC2626"))
+                }
+
+                itemView.setOnClickListener {
+                    tampilDialogKategori(kategori, position)
+                }
+
+                btnHapus.setOnClickListener {
+                    konfirmasiHapus(kategori, position)
+                }
+
+                return itemView
+            }
+        }
+
+        lvKategori.adapter = adapter
+
+        btnTambahKategori.setOnClickListener {
             tampilDialogKategori(null, -1)
         }
 
-        binding.lvKategori.setOnItemClickListener { _, _, position, _ ->
-            tampilDialogKategori(_arKategori[position], position)
-        }
-
-        binding.lvKategori.setOnItemLongClickListener { _, _, position, _ ->
-            konfirmasiHapus(_arKategori[position], position)
-            true
-        }
-
-        return binding.root
+        return view
     }
 
     override fun onResume() {
@@ -64,41 +105,56 @@ class KategoriFragment : Fragment() {
     private fun muatData() {
         _arKategori.clear()
         _arKategori.addAll(storage.ambilKategori())
-
-        _arTeks.clear()
-        for (kategori in _arKategori) {
-            _arTeks.add("${kategori.nama} (${kategori.jenis})")
-        }
         adapter.notifyDataSetChanged()
 
+        var jumlahIncome = 0
+        var jumlahExpense = 0
+        for (kategori in _arKategori) {
+            if (kategori.jenis == "Income") {
+                jumlahIncome++
+            } else {
+                jumlahExpense++
+            }
+        }
+        tvRingkasanKategori.text = "${_arKategori.size} kategori ($jumlahIncome Income, $jumlahExpense Expense)"
+
         if (_arKategori.isEmpty()) {
-            binding.kosongKategori.visibility = View.VISIBLE
-            binding.lvKategori.visibility = View.GONE
+            tvKosongKategori.visibility = View.VISIBLE
+            lvKategori.visibility = View.GONE
         } else {
-            binding.kosongKategori.visibility = View.GONE
-            binding.lvKategori.visibility = View.VISIBLE
+            tvKosongKategori.visibility = View.GONE
+            lvKategori.visibility = View.VISIBLE
         }
     }
 
     private fun tampilDialogKategori(kategoriLama: Kategori?, posisi: Int) {
         val layoutDialog = LinearLayout(requireContext())
         layoutDialog.orientation = LinearLayout.VERTICAL
-        val paddingPx = (16 * resources.displayMetrics.density).toInt()
+        val paddingPx = (18 * resources.displayMetrics.density).toInt()
+        val jarakPx = (12 * resources.displayMetrics.density).toInt()
         layoutDialog.setPadding(paddingPx, paddingPx, paddingPx, paddingPx)
 
         val etNama = EditText(requireContext())
-        etNama.hint = getString(R.string.hint_nama_kategori)
+        etNama.hint = "Nama kategori"
+        etNama.setBackgroundResource(R.drawable.bg_input_rounded)
+        etNama.setPadding(jarakPx, jarakPx, jarakPx, jarakPx)
+        etNama.setTextColor(Color.parseColor("#0D1B2A"))
+        etNama.setHintTextColor(Color.parseColor("#64748B"))
 
         val rgJenis = RadioGroup(requireContext())
         rgJenis.orientation = RadioGroup.HORIZONTAL
+        rgJenis.setPadding(0, jarakPx, 0, 0)
 
         val rbIncome = RadioButton(requireContext())
         rbIncome.id = View.generateViewId()
-        rbIncome.text = getString(R.string.tab_income)
+        rbIncome.text = "Income"
+        rbIncome.setTextColor(Color.parseColor("#0D1B2A"))
+        rbIncome.setPadding(0, 0, paddingPx, 0)
 
         val rbExpense = RadioButton(requireContext())
         rbExpense.id = View.generateViewId()
-        rbExpense.text = getString(R.string.tab_expense)
+        rbExpense.text = "Expense"
+        rbExpense.setTextColor(Color.parseColor("#0D1B2A"))
 
         rgJenis.addView(rbIncome)
         rgJenis.addView(rbExpense)
@@ -118,22 +174,22 @@ class KategoriFragment : Fragment() {
         }
 
         val judul = if (kategoriLama == null) {
-            getString(R.string.judul_tambah_kategori)
+            "Tambah Kategori"
         } else {
-            getString(R.string.judul_ubah_kategori)
+            "Ubah Kategori"
         }
 
         AlertDialog.Builder(requireContext())
             .setTitle(judul)
             .setView(layoutDialog)
-            .setPositiveButton(getString(R.string.simpan)) { _, _ ->
+            .setPositiveButton("Simpan") { _, _ ->
                 val namaBaru = etNama.text.toString().trim()
                 val jenisBaru = if (rbExpense.isChecked) "Expense" else "Income"
 
                 if (namaBaru.isEmpty()) {
                     Toast.makeText(
                         requireContext(),
-                        getString(R.string.err_nama_kategori_kosong),
+                        "Nama kategori tidak boleh kosong",
                         Toast.LENGTH_SHORT
                     ).show()
                     return@setPositiveButton
@@ -151,7 +207,7 @@ class KategoriFragment : Fragment() {
                     if (dipakai) {
                         Toast.makeText(
                             requireContext(),
-                            getString(R.string.err_kategori_dipakai),
+                            "Kategori masih dipakai transaksi",
                             Toast.LENGTH_SHORT
                         ).show()
                         return@setPositiveButton
@@ -169,7 +225,7 @@ class KategoriFragment : Fragment() {
                 if (duplikat) {
                     Toast.makeText(
                         requireContext(),
-                        getString(R.string.err_kategori_duplikat),
+                        "Kategori dengan nama tersebut sudah ada",
                         Toast.LENGTH_SHORT
                     ).show()
                     return@setPositiveButton
@@ -186,15 +242,15 @@ class KategoriFragment : Fragment() {
                 storage.simpanKategori(_arKategori)
                 muatData()
             }
-            .setNegativeButton(getString(R.string.batal), null)
+            .setNegativeButton("Batal", null)
             .show()
     }
 
     private fun konfirmasiHapus(kategori: Kategori, posisi: Int) {
         AlertDialog.Builder(requireContext())
-            .setTitle(getString(R.string.judul_hapus_kategori))
-            .setMessage(getString(R.string.pesan_hapus_kategori, kategori.nama))
-            .setPositiveButton(getString(R.string.hapus)) { _, _ ->
+            .setTitle("Hapus Kategori")
+            .setMessage("Yakin ingin menghapus kategori ${kategori.nama}?")
+            .setPositiveButton("Hapus") { _, _ ->
                 val daftarTransaksi = storage.ambilTransaksi()
                 var dipakai = false
                 for (transaksi in daftarTransaksi) {
@@ -206,7 +262,7 @@ class KategoriFragment : Fragment() {
                 if (dipakai) {
                     Toast.makeText(
                         requireContext(),
-                        getString(R.string.err_kategori_dipakai),
+                        "Kategori masih dipakai transaksi",
                         Toast.LENGTH_SHORT
                     ).show()
                     return@setPositiveButton
@@ -216,12 +272,7 @@ class KategoriFragment : Fragment() {
                 storage.simpanKategori(_arKategori)
                 muatData()
             }
-            .setNegativeButton(getString(R.string.batal), null)
+            .setNegativeButton("Batal", null)
             .show()
-    }
-
-    override fun onDestroyView() {
-        super.onDestroyView()
-        _binding = null
     }
 }
