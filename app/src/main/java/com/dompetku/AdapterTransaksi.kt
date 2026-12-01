@@ -1,11 +1,13 @@
 package com.dompetku
 
+import android.graphics.Color
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import androidx.core.content.ContextCompat
+import android.widget.ImageView
+import android.widget.LinearLayout
+import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
-import com.dompetku.databinding.ItemTransaksiBinding
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -26,16 +28,20 @@ class AdapterTransaksi(
         this.onItemClickCallback = onItemClickCallback
     }
 
-    inner class ListViewHolder(val binding: ItemTransaksiBinding) :
-        RecyclerView.ViewHolder(binding.root)
+    inner class ListViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
+        val bgIkon: LinearLayout = itemView.findViewById(R.id.bgIkon)
+        val ivIkon: ImageView = itemView.findViewById(R.id.ivIkon)
+        val kategori: TextView = itemView.findViewById(R.id.kategori)
+        val tanggal: TextView = itemView.findViewById(R.id.tanggal)
+        val catatan: TextView = itemView.findViewById(R.id.catatan)
+        val nominal: TextView = itemView.findViewById(R.id.nominal)
+        val btnHapus: LinearLayout = itemView.findViewById(R.id.btnHapus)
+    }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ListViewHolder {
-        val binding = ItemTransaksiBinding.inflate(
-            LayoutInflater.from(parent.context),
-            parent,
-            false
-        )
-        return ListViewHolder(binding)
+        val view = LayoutInflater.from(parent.context)
+            .inflate(R.layout.item_transaksi, parent, false)
+        return ListViewHolder(view)
     }
 
     override fun onBindViewHolder(holder: ListViewHolder, position: Int) {
@@ -59,31 +65,33 @@ class AdapterTransaksi(
             Locale.forLanguageTag("id-ID")
         ).format(Date(data.tanggal))
 
-        holder.binding.kategori.text = namaKategori
-        holder.binding.nominal.text = formatRupiah
-        holder.binding.tanggal.text = formatTanggal
+        holder.kategori.text = namaKategori
+        holder.tanggal.text = formatTanggal
 
         if (data.catatan.isEmpty()) {
-            holder.binding.catatan.visibility = View.GONE
+            holder.catatan.visibility = View.GONE
         } else {
-            holder.binding.catatan.visibility = View.VISIBLE
-            holder.binding.catatan.text = data.catatan
+            holder.catatan.visibility = View.VISIBLE
+            holder.catatan.text = data.catatan
         }
 
-        val warnaRes = if (data.jenis == "Income") {
-            R.color.hijau_income
+        if (data.jenis == "Income") {
+            holder.bgIkon.setBackgroundResource(R.drawable.bg_icon_income)
+            holder.ivIkon.setImageResource(R.drawable.ic_income)
+            holder.nominal.text = "+$formatRupiah"
+            holder.nominal.setTextColor(Color.parseColor("#16A34A"))
         } else {
-            R.color.merah_expense
+            holder.bgIkon.setBackgroundResource(R.drawable.bg_icon_expense)
+            holder.ivIkon.setImageResource(R.drawable.ic_expense)
+            holder.nominal.text = "-$formatRupiah"
+            holder.nominal.setTextColor(Color.parseColor("#DC2626"))
         }
-        holder.binding.nominal.setTextColor(
-            ContextCompat.getColor(holder.itemView.context, warnaRes)
-        )
 
         holder.itemView.setOnClickListener {
             onItemClickCallback.onItemClicked(data)
         }
 
-        holder.binding.btnHapus.setOnClickListener {
+        holder.btnHapus.setOnClickListener {
             val posisiSekarang = holder.bindingAdapterPosition
             if (posisiSekarang != RecyclerView.NO_POSITION) {
                 onItemClickCallback.delData(posisiSekarang)

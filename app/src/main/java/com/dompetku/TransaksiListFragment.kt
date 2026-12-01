@@ -6,24 +6,30 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.Button
+import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
 import com.dompetku.data.DataStorage
-import com.dompetku.databinding.FragmentTransaksiListBinding
+import java.util.Locale
 
 class TransaksiListFragment : Fragment() {
-
-    private var _binding: FragmentTransaksiListBinding? = null
-    private val binding get() = _binding!!
 
     private var jenis = "Income"
     private lateinit var storage: DataStorage
     private val _arTransaksi = ArrayList<Transaksi>()
     private val _arKategori = ArrayList<Kategori>()
     private lateinit var adapter: AdapterTransaksi
+
+    private lateinit var tvJudulHalaman: TextView
+    private lateinit var tvTotal: TextView
+    private lateinit var btnTambah: Button
+    private lateinit var tvKosong: TextView
+    private lateinit var rvTransaksi: RecyclerView
 
     private val formLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
@@ -47,14 +53,23 @@ class TransaksiListFragment : Fragment() {
         inflater: LayoutInflater,
         container: ViewGroup?,
         savedInstanceState: Bundle?
-    ): View {
-        _binding = FragmentTransaksiListBinding.inflate(inflater, container, false)
+    ): View? {
+        val view = inflater.inflate(R.layout.fragment_transaksi_list, container, false)
         jenis = arguments?.getString("jenis") ?: "Income"
         storage = DataStorage(requireContext())
 
+        tvJudulHalaman = view.findViewById(R.id.tvJudulHalaman)
+        tvTotal = view.findViewById(R.id.total)
+        btnTambah = view.findViewById(R.id.btnTambah)
+        tvKosong = view.findViewById(R.id.kosong)
+        rvTransaksi = view.findViewById(R.id.rvTransaksi)
+
+        tvJudulHalaman.text = "Riwayat $jenis"
+        btnTambah.text = "+ Tambah $jenis"
+
         adapter = AdapterTransaksi(_arTransaksi, _arKategori)
-        binding.rvTransaksi.layoutManager = LinearLayoutManager(requireContext())
-        binding.rvTransaksi.adapter = adapter
+        rvTransaksi.layoutManager = LinearLayoutManager(requireContext())
+        rvTransaksi.adapter = adapter
 
         adapter.setOnItemClickCallback(object : AdapterTransaksi.OnItemClickCallback {
             override fun onItemClicked(data: Transaksi) {
@@ -70,7 +85,7 @@ class TransaksiListFragment : Fragment() {
             }
         })
 
-        binding.btnTambah.setOnClickListener {
+        btnTambah.setOnClickListener {
             _arKategori.clear()
             _arKategori.addAll(storage.ambilKategori())
 
@@ -85,7 +100,7 @@ class TransaksiListFragment : Fragment() {
             if (!adaKategori) {
                 Toast.makeText(
                     requireContext(),
-                    getString(R.string.buat_kategori_dulu),
+                    "Buat kategori $jenis dulu",
                     Toast.LENGTH_SHORT
                 ).show()
                 return@setOnClickListener
@@ -97,7 +112,7 @@ class TransaksiListFragment : Fragment() {
             formLauncher.launch(intent)
         }
 
-        return binding.root
+        return view
     }
 
     override fun onResume() {
@@ -116,19 +131,35 @@ class TransaksiListFragment : Fragment() {
                 _arTransaksi.add(transaksi)
             }
         }
-        _arTransaksi.sortByDescending { it.tanggal }
+        _arTransaksi.sortWith(
+            compareByDescending<Transaksi> { it.tanggal }.thenByDescending { it.id }
+        )
         adapter.notifyDataSetChanged()
 
+        perbaruiRingkasanHeader()
         perbaruiTampilanKosong()
+    }
+
+    private fun perbaruiRingkasanHeader() {
+        var totalNominal = 0.0
+        for (transaksi in _arTransaksi) {
+            totalNominal += transaksi.jumlah
+        }
+        val formatRupiah = "Rp " + String.format(
+            Locale.forLanguageTag("id-ID"),
+            "%,d",
+            totalNominal.toLong()
+        )
+        tvTotal.text = "Total $formatRupiah - ${_arTransaksi.size} transaksi"
     }
 
     private fun perbaruiTampilanKosong() {
         if (_arTransaksi.isEmpty()) {
-            binding.kosong.visibility = View.VISIBLE
-            binding.rvTransaksi.visibility = View.GONE
+            tvKosong.visibility = View.VISIBLE
+            rvTransaksi.visibility = View.GONE
         } else {
-            binding.kosong.visibility = View.GONE
-            binding.rvTransaksi.visibility = View.VISIBLE
+            tvKosong.visibility = View.GONE
+            rvTransaksi.visibility = View.VISIBLE
         }
     }
 
@@ -136,9 +167,9 @@ class TransaksiListFragment : Fragment() {
         if (posisi < 0 || posisi >= _arTransaksi.size) return
 
         AlertDialog.Builder(requireContext())
-            .setTitle(getString(R.string.judul_hapus_transaksi))
-            .setMessage(getString(R.string.pesan_hapus_transaksi))
-            .setPositiveButton(getString(R.string.hapus)) { _, _ ->
+            .setTitle("Hapus Transaksi")
+            .setMessage("Yakin ingin menghapus transaksi ini?")
+            .setPositiveButton("Hapus") { _, _ ->
                 val dataHapus = _arTransaksi[posisi]
                 val semuaTransaksi = storage.ambilTransaksi()
                 var indexSemua = -1
@@ -156,14 +187,10 @@ class TransaksiListFragment : Fragment() {
                 _arTransaksi.removeAt(posisi)
                 adapter.notifyItemRemoved(posisi)
                 adapter.notifyItemRangeChanged(posisi, _arTransaksi.size)
+                perbaruiRingkasanHeader()
                 perbaruiTampilanKosong()
             }
-            .setNegativeButton(getString(R.string.batal), null)
+            .setNegativeButton("Batal", null)
             .show()
-    }
-
-    override fun onDestroyView() {
-        super.onDestroyView()
-        _binding = null
     }
 }
