@@ -47,14 +47,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Halo, Selamat Datang"
-                    android:textColor="#B8C5D6"
-                    android:textSize="11sp" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Dompetku"
+                    android:text="Hello Axel"
                     android:textColor="#FFFFFF"
                     android:textSize="17sp"
                     android:textStyle="bold" />
@@ -73,8 +66,8 @@
                 <ImageView
                     android:layout_width="18dp"
                     android:layout_height="18dp"
-                    android:contentDescription="Kategori"
-                    android:src="@drawable/ic_category" />
+                    android:contentDescription="Laporan"
+                    android:src="@drawable/ic_report" />
             </LinearLayout>
         </LinearLayout>
 
@@ -429,36 +422,14 @@
                 android:textSize="11sp" />
         </LinearLayout>
 
-        <LinearLayout
+        <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="6dp"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
-
-            <TextView
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="Transaksi Terbaru"
-                android:textColor="#0D1B2A"
-                android:textSize="14sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:id="@+id/tvLihatSemua"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:clickable="true"
-                android:focusable="true"
-                android:paddingStart="6dp"
-                android:paddingTop="2dp"
-                android:paddingBottom="2dp"
-                android:text="Lihat Semua"
-                android:textColor="#1B263B"
-                android:textSize="12sp"
-                android:textStyle="bold" />
-        </LinearLayout>
+            android:text="Transaksi Terbaru"
+            android:textColor="#0D1B2A"
+            android:textSize="14sp"
+            android:textStyle="bold" />
 
         <TextView
             android:id="@+id/tvKosongTerbaru"

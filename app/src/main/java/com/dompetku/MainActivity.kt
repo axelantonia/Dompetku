@@ -16,22 +16,22 @@ class MainActivity : AppCompatActivity() {
 
     private var tabAktif = "Dashboard"
     private lateinit var tabDashboard: LinearLayout
-    private lateinit var tabTransaksi: LinearLayout
     private lateinit var tabIncome: LinearLayout
     private lateinit var tabExpense: LinearLayout
     private lateinit var tabKategori: LinearLayout
+    private lateinit var tabLaporan: LinearLayout
 
     private lateinit var ivTabDashboard: ImageView
-    private lateinit var ivTabTransaksi: ImageView
     private lateinit var ivTabIncome: ImageView
     private lateinit var ivTabExpense: ImageView
     private lateinit var ivTabKategori: ImageView
+    private lateinit var ivTabLaporan: ImageView
 
     private lateinit var tvTabDashboard: TextView
-    private lateinit var tvTabTransaksi: TextView
     private lateinit var tvTabIncome: TextView
     private lateinit var tvTabExpense: TextView
     private lateinit var tvTabKategori: TextView
+    private lateinit var tvTabLaporan: TextView
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -46,22 +46,22 @@ class MainActivity : AppCompatActivity() {
         }
 
         tabDashboard = findViewById(R.id.tabDashboard)
-        tabTransaksi = findViewById(R.id.tabTransaksi)
         tabIncome = findViewById(R.id.tabIncome)
         tabExpense = findViewById(R.id.tabExpense)
         tabKategori = findViewById(R.id.tabKategori)
+        tabLaporan = findViewById(R.id.tabLaporan)
 
         ivTabDashboard = findViewById(R.id.ivTabDashboard)
-        ivTabTransaksi = findViewById(R.id.ivTabTransaksi)
         ivTabIncome = findViewById(R.id.ivTabIncome)
         ivTabExpense = findViewById(R.id.ivTabExpense)
         ivTabKategori = findViewById(R.id.ivTabKategori)
+        ivTabLaporan = findViewById(R.id.ivTabLaporan)
 
         tvTabDashboard = findViewById(R.id.tvTabDashboard)
-        tvTabTransaksi = findViewById(R.id.tvTabTransaksi)
         tvTabIncome = findViewById(R.id.tvTabIncome)
         tvTabExpense = findViewById(R.id.tvTabExpense)
         tvTabKategori = findViewById(R.id.tvTabKategori)
+        tvTabLaporan = findViewById(R.id.tvTabLaporan)
 
         if (savedInstanceState == null) {
             bukaTab("Dashboard")
@@ -72,10 +72,6 @@ class MainActivity : AppCompatActivity() {
 
         tabDashboard.setOnClickListener {
             bukaTab("Dashboard")
-        }
-
-        tabTransaksi.setOnClickListener {
-            bukaTab("Transaksi")
         }
 
         tabIncome.setOnClickListener {
@@ -89,6 +85,10 @@ class MainActivity : AppCompatActivity() {
         tabKategori.setOnClickListener {
             bukaTab("Kategori")
         }
+
+        tabLaporan.setOnClickListener {
+            bukaTab("Laporan")
+        }
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -98,14 +98,14 @@ class MainActivity : AppCompatActivity() {
 
     fun bukaTab(tab: String) {
         tabAktif = tab
-        val fragment: Fragment = if (tab == "Transaksi") {
-            TransaksiListFragment.newInstance("Semua")
-        } else if (tab == "Income") {
+        val fragment: Fragment = if (tab == "Income") {
             TransaksiListFragment.newInstance("Income")
         } else if (tab == "Expense") {
             TransaksiListFragment.newInstance("Expense")
         } else if (tab == "Kategori") {
             KategoriFragment()
+        } else if (tab == "Laporan") {
+            LaporanFragment()
         } else {
             DashboardFragment()
         }
@@ -119,10 +119,10 @@ class MainActivity : AppCompatActivity() {
 
     private fun perbaruiWarnaTab() {
         aturTab(tabDashboard, ivTabDashboard, tvTabDashboard, tabAktif == "Dashboard")
-        aturTab(tabTransaksi, ivTabTransaksi, tvTabTransaksi, tabAktif == "Transaksi")
         aturTab(tabIncome, ivTabIncome, tvTabIncome, tabAktif == "Income")
         aturTab(tabExpense, ivTabExpense, tvTabExpense, tabAktif == "Expense")
         aturTab(tabKategori, ivTabKategori, tvTabKategori, tabAktif == "Kategori")
+        aturTab(tabLaporan, ivTabLaporan, tvTabLaporan, tabAktif == "Laporan")
     }
 
     private fun aturTab(tab: LinearLayout, ikon: ImageView, label: TextView, aktif: Boolean) {

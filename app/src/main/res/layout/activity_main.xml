@@ -64,39 +64,6 @@
         </LinearLayout>
 
         <LinearLayout
-            android:id="@+id/tabTransaksi"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="2dp"
-            android:layout_marginEnd="2dp"
-            android:layout_weight="1"
-            android:clickable="true"
-            android:focusable="true"
-            android:gravity="center"
-            android:orientation="vertical"
-            android:paddingTop="6dp"
-            android:paddingBottom="6dp">
-
-            <ImageView
-                android:id="@+id/ivTabTransaksi"
-                android:layout_width="20dp"
-                android:layout_height="20dp"
-                android:contentDescription="Transaksi"
-                android:src="@drawable/ic_list" />
-
-            <TextView
-                android:id="@+id/tvTabTransaksi"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
-                android:maxLines="1"
-                android:text="Transaksi"
-                android:textColor="#64748B"
-                android:textSize="10sp"
-                android:textStyle="bold" />
-        </LinearLayout>
-
-        <LinearLayout
             android:id="@+id/tabIncome"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
@@ -167,6 +134,7 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginStart="2dp"
+            android:layout_marginEnd="2dp"
             android:layout_weight="1"
             android:clickable="true"
             android:focusable="true"
@@ -189,6 +157,38 @@
                 android:layout_marginTop="2dp"
                 android:maxLines="1"
                 android:text="Kategori"
+                android:textColor="#64748B"
+                android:textSize="10sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/tabLaporan"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="2dp"
+            android:layout_weight="1"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:paddingTop="6dp"
+            android:paddingBottom="6dp">
+
+            <ImageView
+                android:id="@+id/ivTabLaporan"
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:contentDescription="Laporan"
+                android:src="@drawable/ic_report" />
+
+            <TextView
+                android:id="@+id/tvTabLaporan"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:maxLines="1"
+                android:text="Laporan"
                 android:textColor="#64748B"
                 android:textSize="10sp"
                 android:textStyle="bold" />
